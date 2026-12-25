@@ -67,6 +67,8 @@ cd wKernel64
 | 20 次 fork | 240 | 620 | 2.6 倍 |
 | find /usr | 219 | 399 | 1.8 倍 |
 
+右边那种做法单独放在 [wKernel-AArch64](https://github.com/zhuzhi-09/wKernel-AArch64)，适合必须运行 arm64 程序的时候。
+
 纯计算的小测试（`tests/bench.c`）5 次运行总耗时 184–222 毫秒，同样的代码编成 Windows 程序是 187 毫秒；其中一部分差别来自两边的 C 库。没有和 WSL 比较过。
 
 ## 原理
