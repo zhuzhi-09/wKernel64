@@ -113,6 +113,8 @@ cd wKernel64
 
 这个引擎从 [apk2win](https://github.com/zhuzhi-09/apk2win)（在 Windows 上运行安卓应用）里拆出来，那边用它启动整个安卓 16。`linux_binder.inc`、`linux_gl.inc`、`linux_windows.inc`、`linux_android.inc` 等文件是为安卓写的，运行普通 Linux 时不会用到；它们和公共部分交织在一起，所以一起保留。`src/generated/gl-host.inc` 是由 apk2win 的脚本生成的，这里直接放了结果。安卓系统本身和它的安装方法不在这个仓库里。
 
+引擎以 apk2win 的 `experiments/x86dbt` 为准，改动先在那里做，再同步到这里。欢迎在这里提问题和补丁，合入时会先放到那边。
+
 拆出来之前的提交历史都保留着，早期提交里能看到安卓那部分。环境变量和日志里的 `X86DBT` 是它原来的名字。
 
 ## 许可证
