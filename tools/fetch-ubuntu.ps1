@@ -9,13 +9,15 @@ $url = "https://cdimage.ubuntu.com/ubuntu-base/releases/24.04/release/$file"
 $expectedSha256 = 'e77b6f10c2590cef872b33ee9f635a0e3fd1f57fb074c0e52b5c7f56147a0c86'
 
 $rootfs = $To
-if (Test-Path -LiteralPath (Join-Path $rootfs 'etc')) { throw "$rootfs has a system already" }
+if (Test-Path -LiteralPath (Join-Path $rootfs '.wkernel-symlinks.tsv')) { throw "$rootfs has a system already" }
 New-Item -ItemType Directory -Force -Path $rootfs | Out-Null
 
 $tarPath = if ($Archive) { (Resolve-Path $Archive).Path } else { Join-Path $rootfs '_tmp.tar.gz' }
 if (-not (Test-Path $tarPath)) {
     Write-Host "Downloading $url ..."
-    Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $tarPath
+    $ProgressPreference = 'SilentlyContinue' # Windows PowerShell is many times slower with its progress bar
+    Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile "$tarPath.part"
+    Move-Item -LiteralPath "$tarPath.part" -Destination $tarPath -Force # only a whole one has the name
 }
 
 $actualSha256 = (Get-FileHash -Algorithm SHA256 -LiteralPath $tarPath).Hash.ToLowerInvariant()
