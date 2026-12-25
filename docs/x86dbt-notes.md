@@ -1,3 +1,10 @@
+# Development notes from apk2win
+
+These notes were written while this was `experiments/x86dbt` of
+[apk2win](https://github.com/zhuzhi-09/apk2win), mostly on 2026-12-23. `dbt.exe` is `wkernel64.exe`
+here. The parts about Android, its root directory and `regress.ps1` describe files that are only in
+that repository.
+
 # x86_64 without virtualization: translator prototype & Android 16 verification
 
 Question: wkernel runs arm64 Android and translates *everything* (bionic, ART, framework,
@@ -149,9 +156,8 @@ go through a table that all processes see.
   over the 128-byte red zone of the System V ABI. So memory is committed up front, except for
   very large reservations.
 
-`apt install` works. Not there yet: pseudo terminals (`/dev/ptmx`, so no tmux or ssh server, and
-apt prints "Can not write log"), file owners, `EPOLLET` (treated as level-triggered), multicast,
-abstract Unix sockets and passing descriptors over them.
+`apt install` works. What was missing here when this was written (pseudo terminals, file owners,
+`EPOLLET`, multicast, abstract Unix sockets, passing descriptors) has been added since.
 
 ## Android 16 zygote
 

@@ -16,7 +16,8 @@ function Test([string]$name, [string]$want, [string[]]$run, [int]$seconds = 180)
     if (!$p.WaitForExit($seconds * 1000)) { Stop-Process -Id $p.Id -Force; $end = 'no end' } else { $end = "exit $($p.ExitCode)" }
     $l = @(Get-Content $log -Encoding UTF8) + @(Get-Content "$log.err" -Encoding UTF8)
     $good = $end -ne 'no end' -and ($l -match $want) -and !($l -cmatch 'FAIL')
-    if ($good) { Write-Host "ok      $name ($(@($l -cmatch '^(\[PASS\]|ok )').Count) checks)" }
+    $n = if ("$l" -match 'PASS: (\d+) ') { $Matches[1] } else { @($l -cmatch '^(\[PASS\]|ok )').Count }
+    if ($good) { Write-Host "ok      $name ($n checks)" }
     else { $script:failed++; Write-Host "FAILED  $name ($end)"; $l | Where-Object { $_ -cnotmatch '^(\[PASS\]|ok )' } | Select-Object -First 25 | ForEach-Object { "          $_" } }
 }
 function Put([string]$file, [string]$as = $file) { Copy-Item (Join-Path $here $file) (Join-Path $tmp $as) -Force }
@@ -26,18 +27,18 @@ Test 'shell, files, processes, packages' 'ALL UBUNTU TESTS PASSED' '/bin/bash', 
 $links = Get-Content (Join-Path $Rootfs '.wkernel-symlinks.tsv') -ErrorAction SilentlyContinue
 if ($links -match '^/usr/bin/python3\t') {
     Put 'test-inotify.py'; Test 'inotify' 'ALL INOTIFY TESTS PASSED' '/usr/bin/python3', '/tmp/test-inotify.py'
-    Put 'test-pthread.py'; Test 'pthreads' 'PASS|ok' '/usr/bin/python3', '/tmp/test-pthread.py'
-    Put 'ubuntu-pty.py'; Test 'terminals' 'PASS|ok' '/usr/bin/python3', '/tmp/ubuntu-pty.py'
+    Put 'test-pthread.py'; Test 'pthreads' 'PTHREAD TESTS DONE' '/usr/bin/python3', '/tmp/test-pthread.py'
+    Put 'ubuntu-pty.py'; Test 'terminals' 'PASS: \d+ terminal checks' '/usr/bin/python3', '/tmp/ubuntu-pty.py'
     $r = @(& (Join-Path $here 'test-box.ps1') -Ubuntu $Rootfs)
     if ($r -match 'ALL NETWORK TESTS PASSED') { Write-Host "ok      network mode nat ($(@($r -match '^\[PASS\]').Count) checks)" } else { $script:failed++; Write-Host 'FAILED  network mode nat'; $r }
 } else { Write-Host 'left out: no python3 in this Ubuntu' }
 
 $llvm = if ($env:WK_NDK) { Join-Path $env:WK_NDK 'toolchains\llvm\prebuilt\windows-x86_64' }
 if ($llvm -and (Test-Path "$llvm\bin\clang.exe")) {
-    foreach ($t in @(@('test-net-mmap', 'sockets and mapped files', 'ALL GUEST TESTS PASSED'), @('test-threads', 'signals and threads', 'ALL THREAD TESTS PASSED'), @('test-mem', 'memory', 'PASS'))) {
+    foreach ($t in @(@('test-net-mmap', 'sockets and mapped files', 'ALL GUEST TESTS PASSED'), @('test-threads', 'signals and threads', 'ALL THREAD TESTS PASSED'), @('test-mem', 'memory', 'ALL MEMORY TESTS PASSED'))) {
         & "$llvm\bin\clang.exe" --target=x86_64-linux-android30 "--sysroot=$llvm\sysroot" -O1 -static -o (Join-Path $tmp $t[0]) (Join-Path $here "$($t[0]).c")
         if ($LASTEXITCODE) { throw "clang failed ($LASTEXITCODE)" }
-        Test $t[1] $t[2] "/tmp/$($t[0])"
+        Test $t[1] $t[2] '/bin/bash', '-c', "`"/tmp/$($t[0]); exit`"" # from a shell, so that it is not the first process
     }
 } else { Write-Host 'left out: the tests in C (WK_NDK is not set)' }
 Remove-Item $log, "$log.err" -ErrorAction SilentlyContinue

@@ -6,7 +6,7 @@
 #include <time.h>
 #include <string.h>
 #include <errno.h>
-#include "../../tools/guest-tests/net_mmap.c"
+#include "test-net-mmap.c"
 #undef main
 #include <grp.h>
 #include <sys/syscall.h>
