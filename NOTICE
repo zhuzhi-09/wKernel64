@@ -1,0 +1,16 @@
+wKernel64
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Not in this repository, fetched by build.ps1 and built into wkernel64.exe:
+  Zydis, commit bffbb610 ........ MIT, Copyright (c) Florian Bernd, Joel Hoener
+  Zycore-C, commit 0b2432ce ..... MIT, Copyright (c) Florian Bernd, Joel Hoener
+  Whoever passes on the program has to add their licence texts (deps\zydis\LICENSE, deps\zycore\LICENSE).
+
+In this repository:
+  src/generated/gl-host.inc ..... made by a script of apk2win from the declarations in the OpenGL ES headers
+                                   of the Khronos Group (GLES3/gl3.h, GLES2/gl2ext.h; MIT) as the Android NDK has them
+
+Fetched by tools\fetch-ubuntu.ps1, and not part of this project:
+  Ubuntu Base 24.04 ............. by Canonical and many others; every package has its own licence, see
+                                   /usr/share/doc there. Ubuntu is a trademark of Canonical Ltd.; this project
+                                   has no connection with Canonical.

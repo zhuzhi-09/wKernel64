@@ -1,1 +1,5 @@
 out/
+deps/
+ubuntu/
+*.kept/
+__pycache__/
