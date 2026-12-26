@@ -8,7 +8,7 @@ hero:
   tagline: 一个普通的 exe。不用 WSL，不用虚拟机，不装驱动，不要管理员权限。
   image:
     src: /hero.svg
-    alt: 示意图：一个终端窗口，里面是 Ubuntu 的 bash
+    alt: 一个终端窗口，Ubuntu 里 fastfetch 的输出
   actions:
     - theme: brand
       text: 快速开始
