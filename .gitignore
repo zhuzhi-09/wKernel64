@@ -3,3 +3,7 @@ deps/
 ubuntu/
 *.kept/
 __pycache__/
+
+docs/node_modules/
+docs/.vitepress/dist/
+docs/.vitepress/cache/

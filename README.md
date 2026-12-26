@@ -1,4 +1,8 @@
+<img src="docs/public/logo.svg" alt="" width="96" align="right">
+
 # wKernel64
+
+**[使用手册](https://zhuzhi-09.github.io/wKernel64/)**
 
 *A Linux "kernel" that is an ordinary Windows program. `wkernel64.exe` runs unmodified x86_64 Linux programs and distributions (tested: Ubuntu 24.04) without WSL, without a virtual machine, without a driver and without administrator rights. It translates the machine code only where it must and answers the Linux system calls itself. Experimental; not a sandbox. The documentation is in Chinese; notes in English are in [docs/x86dbt-notes.md](docs/x86dbt-notes.md).*
 
@@ -16,6 +20,8 @@ Python 3.12.3
 > ⚠️ **它不是沙箱。** 里面的程序以你的 Windows 用户身份运行。那里的 `root` 只是一个数字，没有 Windows 管理员权限；但反过来，也没有东西阻止一个有意作恶的程序访问你能访问的一切。不要用它运行不信任的程序。
 
 ## 快速开始
+
+<!-- #region start -->
 
 需要：
 
@@ -38,9 +44,13 @@ cd wKernel64
 
 如果提示脚本被禁止运行，用 `powershell -ExecutionPolicy Bypass -File .\ubuntu.ps1`。如果找不到编译器，见 [build.ps1](build.ps1) 开头的 `WK_MSVC`、`WK_WINSDK`。
 
+<!-- #endregion start -->
+
 ## 能用的
 
-| | |
+<!-- #region works -->
+
+| 方面 | 有什么 |
 |---|---|
 | 进程 | `fork`、`execve`、信号、进程组、作业控制（Ctrl+C、Ctrl+Z、`fg`、`bg`） |
 | 线程 | pthread、futex（包括跨进程）、发给指定线程的信号、`pthread_cancel` |
@@ -51,11 +61,15 @@ cd wKernel64
 
 `apt` 装过并用过的有 jq、python3、less、file 等。
 
+<!-- #endregion works -->
+
 ## 速度
 
-同一台机器上，各取 3 次中最快的，单位毫秒（2026-12-23）。对比的是 [apk2win](https://github.com/zhuzhi-09/apk2win) 里较早的做法：同版本的 arm64 Ubuntu，全部指令由 dynarmic 翻译。
+<!-- #region speed -->
 
-| | wKernel64（x86_64） | arm64 + dynarmic | |
+同一台机器上，各取 3 次中最快的（“启动一个程序”是 10 次），单位毫秒（2026-12-23）。对比的是 [apk2win](https://github.com/zhuzhi-09/apk2win) 里较早的做法：同版本的 arm64 Ubuntu，全部指令由 dynarmic 翻译。
+
+| 项目 | wKernel64（x86_64） | arm64 + dynarmic | wKernel64 快 |
 |---|---:|---:|---:|
 | bash 循环 30 万次 | 1239 | 3227 | 2.6 倍 |
 | perl 循环 300 万次 | 190 | 674 | 3.5 倍 |
@@ -69,9 +83,13 @@ cd wKernel64
 
 右边那种做法单独放在 [wKernel-AArch64](https://github.com/zhuzhi-09/wKernel-AArch64)，适合必须运行 arm64 程序的时候。
 
-纯计算的小测试（`tests/bench.c`）5 次运行总耗时 184–222 毫秒，同样的代码编成 Windows 程序是 187 毫秒；其中一部分差别来自两边的 C 库。没有和 WSL 比较过。
+纯计算的小测试（`tests/bench.c`，每项取 5 遍里最快的一遍再相加，不含第一遍的翻译时间）运行 5 次，结果是 184–222 毫秒，同样的代码编成 Windows 程序是 187 毫秒。其中排序和内存两项快在 Linux 那边的 C 库；不靠 C 库的项目，有的慢 20% 多。没有和 WSL 比较过。
+
+<!-- #endregion speed -->
 
 ## 原理
+
+<!-- #region how -->
 
 同是 x86_64，多数指令可以原样运行，但不能完全不管：Linux 的 `syscall` 会直接进到 Windows 内核，Linux 线程用的 `fs`/`gs` 也和 Windows 冲突。
 
@@ -81,17 +99,25 @@ cd wKernel64
 
 更多细节（英文）：[docs/x86dbt-notes.md](docs/x86dbt-notes.md)。
 
+<!-- #endregion how -->
+
 ### 网络模式
+
+<!-- #region network -->
 
 环境变量 `X86DBT_NET`：
 
 - 不设：和 Windows 共用地址和端口。
-- `nat`：Linux 有自己的地址 10.0.2.15，Windows 是 10.0.2.2；同一端口两边都能用，Windows 从 127.77.0.2 访问里面的服务。
+- `nat`：Linux 有自己的地址 10.0.2.15，Windows 是 10.0.2.2，同一端口两边都能用。Windows 从 127.77.0.2 访问里面的 TCP 服务；只监听 127.0.0.1 的服务要用 127.77.0.1。局域网里的其他电脑访问不到。
 - `bridge <地址>`：用网卡上另加的一个地址，局域网能直接访问。加地址要自己做，需要管理员权限。
 
 三种模式下外网连接都由 Windows 建立。
 
+<!-- #endregion network -->
+
 ## 不能用的和已知的问题
+
+<!-- #region limits -->
 
 - 没有内核模块，没有 `ptrace`（所以 `strace`、`gdb` 不能用），`/dev` 里只有常用的几个设备。第一个进程就是 bash，没有 systemd。
 - 只支持 64 位程序。图形程序和容器没有试过。
@@ -104,7 +130,11 @@ cd wKernel64
 - `tests/test-threads.c` 里“停止和继续”一项偶尔失败，原因还没查。
 - 杀毒软件可能会怀疑它：它在运行时生成并执行代码，还会克隆自己。
 
+<!-- #endregion limits -->
+
 ## 测试
+
+<!-- #region tests -->
 
 ```powershell
 .\ubuntu.ps1 /bin/bash -c "apt-get update && apt-get install -y python3"
@@ -112,6 +142,8 @@ cd wKernel64
 ```
 
 设置了 `WK_NDK`（安卓 NDK 的目录，用来编译静态的 Linux 程序）时，会多跑用 C 写的几组测试。
+
+<!-- #endregion tests -->
 
 ## 源码里为什么有安卓的东西
 
