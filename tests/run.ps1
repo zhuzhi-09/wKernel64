@@ -35,13 +35,13 @@ if ($links -match '^/usr/bin/python3\t') {
 
 $llvm = if ($env:WK_NDK) { Join-Path $env:WK_NDK 'toolchains\llvm\prebuilt\windows-x86_64' }
 if ($llvm -and (Test-Path "$llvm\bin\clang.exe")) {
-    foreach ($t in @(@('test-net-mmap', 'sockets and mapped files', 'ALL GUEST TESTS PASSED'), @('test-threads', 'signals and threads', 'ALL THREAD TESTS PASSED'), @('test-mem', 'memory', 'ALL MEMORY TESTS PASSED'))) {
+    foreach ($t in @(@('test-net-mmap', 'sockets and mapped files', 'ALL GUEST TESTS PASSED'), @('test-threads', 'signals and threads', 'ALL THREAD TESTS PASSED'), @('test-mem', 'memory', 'ALL MEMORY TESTS PASSED'), @('test-calls', 'flags, addresses, eventfds', 'ALL KERNEL CALL TESTS PASSED'))) {
         & "$llvm\bin\clang.exe" --target=x86_64-linux-android30 "--sysroot=$llvm\sysroot" -O1 -static -o (Join-Path $tmp $t[0]) (Join-Path $here "$($t[0]).c")
         if ($LASTEXITCODE) { throw "clang failed ($LASTEXITCODE)" }
         Test $t[1] $t[2] '/bin/bash', '-c', "`"/tmp/$($t[0]); exit`"" # from a shell, so that it is not the first process
     }
 } else { Write-Host 'left out: the tests in C (WK_NDK is not set)' }
 Remove-Item $log, "$log.err" -ErrorAction SilentlyContinue
-foreach ($f in 'ubuntu-test.sh', 'test-inotify.py', 'test-pthread.py', 'ubuntu-pty.py', 'test-net-mmap', 'test-threads', 'test-mem') { Remove-Item (Join-Path $tmp $f) -ErrorAction SilentlyContinue }
+foreach ($f in 'ubuntu-test.sh', 'test-inotify.py', 'test-pthread.py', 'ubuntu-pty.py', 'test-net-mmap', 'test-threads', 'test-mem', 'test-calls') { Remove-Item (Join-Path $tmp $f) -ErrorAction SilentlyContinue }
 if ($script:failed) { Write-Host "$($script:failed) FAILED"; exit 1 }
 Write-Host 'ALL TESTS PASSED'

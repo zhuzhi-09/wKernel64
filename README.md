@@ -98,6 +98,8 @@ cd wKernel64
 - 没有 netlink（`ip` 命令因此不能用）；网络模式和组播只有 IPv4。
 - inotify 没有“打开”“读取”类事件，“写完关闭”是推测出来的；`signalfd` 对重复的信号只报一次。
 - 有些系统调用没有实现，例如 `preadv2`、`clone3`（glibc 会自己换用别的）。设 `X86DBT_MISSING=1` 会打印碰到了哪些。
+- 系统调用收到无效的地址时，只有几个常见的会返回 `EFAULT`，其他的会让那个进程直接退出。
+- `eventfd` 用 socket 传给别的进程后是共享的，只靠 `fork` 继承的则各有一份。
 - `RtlCloneUserProcess` 没有公开文档，Windows 更新后有可能失效。
 - `tests/test-threads.c` 里“停止和继续”一项偶尔失败，原因还没查。
 - 杀毒软件可能会怀疑它：它在运行时生成并执行代码，还会克隆自己。
